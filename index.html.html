@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesperson & Store Target Module — Competitor Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #F7F5F0;
+  --surface:    #FFFFFF;
+  --surface2:   #F0EDE6;
+  --border:     #E0DBD1;
+  --border2:    #C8C2B4;
+  --ink:        #1A1A18;
+  --ink2:       #4A4840;
+  --ink3:       #8A857A;
+  --green:      #1F5C35;
+  --green-mid:  #2E7D4A;
+  --green-lt:   #EAF5EC;
+  --green-acc:  #4CAF6B;
+  --amber:      #92600A;
+  --amber-lt:   #FFF4DC;
+  --red:        #8B2020;
+  --red-lt:     #FCEAEA;
+  --grey:       #6B6560;
+  --grey-lt:    #F2F0EC;
+  --confirm-bg: #E6F5EA;
+  --confirm-tx: #1A5C2A;
+  --partial-bg: #FFF3D6;
+  --partial-tx: #7A5000;
+  --absent-bg:  #FDEAEA;
+  --absent-tx:  #8B2020;
+  --unknown-bg: #F2F0EC;
+  --unknown-tx: #6B6560;
+  --shadow:     0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg:  0 2px 8px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.06);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ─── NAVIGATION ─────────────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface);
+  border-bottom: 2px solid var(--green);
+  padding: 0 40px;
+  display: flex; align-items: center; gap: 0;
+  height: 54px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+}
+
+.nav-brand {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--green);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-right: 36px; white-space: nowrap;
+}
+
+.nav-tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+.nav-tabs::-webkit-scrollbar { display:none; }
+
+.tab {
+  padding: 6px 16px; border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--ink3); cursor: pointer; white-space: nowrap;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.tab:hover { color: var(--green); background: var(--green-lt); }
+.tab.active {
+  color: var(--green); background: var(--green-lt);
+  border-color: rgba(31,92,53,0.2);
+}
+
+/* ─── HERO ───────────────────────────────────────────────── */
+.hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 56px 40px 44px;
+  position: relative; overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 400px; height: 100%;
+  background: linear-gradient(135deg, var(--green-lt) 0%, transparent 70%);
+  opacity: 0.5;
+}
+
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--green-mid);
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 3.5vw, 44px);
+  line-height: 1.18; font-weight: 700;
+  color: var(--ink); max-width: 640px;
+  margin-bottom: 16px;
+}
+.hero h1 em { font-style: italic; color: var(--green); font-weight: 400; }
+
+.hero-sub {
+  font-size: 15px; color: var(--ink2);
+  max-width: 560px; line-height: 1.72;
+  margin-bottom: 28px;
+}
+
+.hero-stats {
+  display: flex; gap: 32px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+
+.stat {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink3);
+}
+.stat-value {
+  font-size: 22px; font-weight: 600; color: var(--green);
+  font-family: 'Playfair Display', serif;
+}
+.stat-note { font-size: 11px; color: var(--ink3); }
+
+/* ─── LEGEND ─────────────────────────────────────────────── */
+.legend {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  padding: 12px 40px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+}
+.leg { display:flex; align-items:center; gap:7px; color: var(--ink2); }
+.leg-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+
+/* ─── SECTIONS ───────────────────────────────────────────── */
+.section { display:none; padding: 40px; max-width: 1300px; }
+.section.active { display:block; }
+
+/* ─── PROSE ──────────────────────────────────────────────── */
+h2.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--ink); margin-bottom: 6px;
+}
+h3.sec-sub {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--green); margin: 28px 0 8px;
+}
+.sec-desc {
+  font-size: 14px; color: var(--ink2);
+  max-width: 680px; line-height: 1.75;
+  margin-bottom: 28px;
+}
+p.body { color: var(--ink2); margin-bottom: 14px; line-height: 1.75; }
+p.body strong { color: var(--ink); }
+
+/* ─── TABLES ─────────────────────────────────────────────── */
+.tbl-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  margin-bottom: 32px;
+}
+
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; background: var(--surface);
+}
+
+thead tr { background: var(--green); }
+th {
+  padding: 11px 14px; text-align: left;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #FFFFFF;
+  font-weight: 500; white-space: nowrap;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+th:last-child { border-right: none; }
+
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:hover { background: var(--green-lt); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--surface2); }
+tbody tr:nth-child(even):hover { background: var(--green-lt); }
+
+td {
+  padding: 10px 14px; vertical-align: top;
+  color: var(--ink2);
+  border-right: 1px solid var(--border);
+}
+td:last-child { border-right: none; }
+
+.td-player {
+  font-weight: 600; color: var(--ink);
+  font-size: 13px; white-space: nowrap;
+}
+.td-origin {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; color: var(--ink3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  display: block; margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Status pills */
+.pill {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 4px; font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 500;
+  white-space: nowrap; text-align: center;
+}
+.pill-yes     { background: var(--confirm-bg); color: var(--confirm-tx); }
+.pill-partial { background: var(--partial-bg); color: var(--partial-tx); }
+.pill-no      { background: var(--absent-bg);  color: var(--absent-tx); }
+.pill-unknown { background: var(--unknown-bg); color: var(--unknown-tx); }
+.pill-addon   { background: #EDF4FF; color: #1A4F8C; }
+
+td.center { text-align: center; }
+
+/* Note row */
+tr.note-row td {
+  background: #FAFAF8;
+  font-size: 12px; color: var(--ink3);
+  font-style: italic; padding: 6px 14px 10px;
+  border-top: none;
+}
+tr.note-row td::before {
+  content: '↳ ';
+  font-style: normal; color: var(--green-mid);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+
+/* Group header */
+tr.group-hdr td {
+  background: var(--surface2);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green); font-weight: 500;
+  padding: 8px 14px;
+  border-top: 2px solid var(--green-lt);
+}
+
+/* ─── INSIGHT CARDS ──────────────────────────────────────── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px; margin-bottom: 32px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--green);
+  border-radius: 10px;
+  padding: 22px 22px 20px;
+  box-shadow: var(--shadow);
+}
+.card-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--green-mid);
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--ink); margin-bottom: 10px;
+  line-height: 1.3;
+}
+.card-body { font-size: 13px; color: var(--ink2); line-height: 1.72; }
+.card-body strong { color: var(--ink); }
+
+/* ─── PLAYER CARDS ───────────────────────────────────────── */
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 18px; margin-bottom: 28px;
+}
+.player-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.player-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+.tier-1::before { background: var(--green-acc); }
+.tier-2::before { background: #D4A017; }
+.tier-3::before { background: #C0392B; }
+
+.pc-header {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 12px; margin-bottom: 14px;
+}
+.pc-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 700; color: var(--ink);
+}
+.pc-origin {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: var(--ink3);
+  text-transform: uppercase; margin-top: 2px;
+}
+.pc-badge {
+  padding: 3px 9px; border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; font-weight: 500;
+  text-transform: uppercase; white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-confirmed { background: var(--confirm-bg); color: var(--confirm-tx); }
+.badge-partial   { background: var(--partial-bg); color: var(--partial-tx); }
+.badge-absent    { background: var(--absent-bg);  color: var(--absent-tx); }
+
+.pc-features { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+.pc-feat { display:flex; gap:10px; align-items:flex-start; }
+.pc-feat-icon {
+  width:17px; height:17px; border-radius:3px;
+  flex-shrink:0; margin-top:1px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:700; font-family:'IBM Plex Mono', monospace;
+}
+.icon-y { background:var(--confirm-bg); color:var(--confirm-tx); }
+.icon-p { background:var(--partial-bg); color:var(--partial-tx); }
+.icon-n { background:var(--absent-bg);  color:var(--absent-tx); }
+.pc-feat-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  text-transform:uppercase; letter-spacing:0.06em;
+  color:var(--ink3); margin-bottom:2px;
+}
+.pc-feat-text { font-size:12px; color:var(--ink2); line-height:1.55; }
+
+.pc-note {
+  font-size:11px; color:var(--ink3); font-style:italic;
+  border-top:1px solid var(--border); padding-top:12px;
+  line-height:1.65;
+}
+
+.pc-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.pc-link {
+  font-family:'IBM Plex Mono',monospace; font-size:10px;
+  color:var(--green-mid); border:1px solid rgba(46,125,74,0.25);
+  border-radius:4px; padding:2px 8px; text-decoration:none;
+  transition:all 0.15s;
+}
+.pc-link:hover { background:var(--green-lt); }
+
+/* ─── TIER LABEL ─────────────────────────────────────────── */
+.tier-lbl {
+  font-family:'IBM Plex Mono',monospace; font-size:10px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--ink3); display:flex; align-items:center; gap:10px;
+  margin: 24px 0 14px;
+}
+.tier-lbl::after {
+  content:''; flex:1; height:1px; background:var(--border);
+}
+
+/* ─── ZWING BOX ──────────────────────────────────────────── */
+.zwing-box {
+  background: var(--green-lt);
+  border: 1px solid rgba(31,92,53,0.2);
+  border-left: 4px solid var(--green);
+  border-radius: 10px;
+  padding: 28px 28px 24px;
+  margin-bottom: 32px;
+}
+.zwing-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--green-mid); margin-bottom:8px;
+}
+.zwing-title {
+  font-family:'Playfair Display',serif; font-size:20px;
+  font-weight:700; color:var(--ink); margin-bottom:18px;
+}
+.zwing-cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+@media(max-width:640px){ .zwing-cols { grid-template-columns:1fr; } }
+.zwing-col-title {
+  font-size:12px; font-weight:600; color:var(--ink);
+  margin-bottom:10px; padding-bottom:6px;
+  border-bottom:1px solid rgba(31,92,53,0.2);
+}
+.zwing-pt {
+  display:flex; gap:9px; margin-bottom:10px;
+  font-size:13px; color:var(--ink2); line-height:1.65;
+}
+.zwing-arrow {
+  color:var(--green-mid); flex-shrink:0;
+  font-family:'IBM Plex Mono',monospace; font-size:11px;
+  margin-top:2px;
+}
+
+/* ─── CALLOUT ────────────────────────────────────────────── */
+.callout {
+  border-left: 4px solid var(--green);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 16px 0 24px;
+  font-size: 14px; color: var(--ink2); line-height: 1.72;
+}
+.callout.amber { border-left-color: #D4A017; }
+.callout strong { color: var(--ink); }
+
+/* ─── SCRIPT BOX ─────────────────────────────────────────── */
+.script-box {
+  background: #F4F9F6;
+  border: 1px solid rgba(31,92,53,0.2);
+  border-left: 4px solid var(--green-acc);
+  border-radius: 8px; padding: 18px 20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size: 13px; color: var(--ink);
+  line-height: 1.7; margin: 16px 0 24px;
+}
+
+/* ─── RESEARCH TABLE ─────────────────────────────────────── */
+.access-badge {
+  display:inline-block; padding:2px 8px; border-radius:4px;
+  font-family:'IBM Plex Mono',monospace; font-size:10px;
+  font-weight:500; white-space:nowrap;
+}
+.acc-free   { background:#E6F5EA; color:#1A5C2A; }
+.acc-public { background:#EDF4FF; color:#1A4F8C; }
+.acc-demo   { background:var(--partial-bg); color:var(--partial-tx); }
+.acc-review { background:var(--unknown-bg); color:var(--unknown-tx); }
+
+/* ─── UL / OL ────────────────────────────────────────────── */
+ul.prose, ol.prose {
+  padding-left: 24px; margin-bottom: 16px; color: var(--ink2); font-size: 14px;
+}
+ul.prose li, ol.prose li { margin-bottom: 8px; line-height: 1.7; }
+ul.prose li strong, ol.prose li strong { color: var(--ink); }
+
+/* ─── DIVIDER ────────────────────────────────────────────── */
+.divider {
+  height: 1px; background: var(--border);
+  margin: 32px 0;
+}
+
+/* ─── P-TAGS ─────────────────────────────────────────────── */
+.p0-tag { background:#FDEAEA; color:#8B2020; }
+.p1-tag { background:#FFF3D6; color:#7A5000; }
+.p2-tag { background:#E6F5EA; color:#1A5C2A; }
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer {
+  padding: 24px 40px; background: var(--surface2);
+  border-top: 1px solid var(--border);
+  font-family:'IBM Plex Mono',monospace;
+  font-size: 11px; color: var(--ink3);
+  display: flex; justify-content: space-between;
+}
+
+/* ─── SCROLL ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+@media(max-width:700px){
+  nav { padding:0 16px; }
+  .hero, .section { padding: 28px 16px; }
+  .legend { padding:10px 16px; }
+  .player-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Zwing · Ginesys One</div>
+  <div class="nav-tabs">
+    <div class="tab active" onclick="show('overview',this)">Overview</div>
+    <div class="tab" onclick="show('features',this)">Feature Frequency</div>
+    <div class="tab" onclick="show('indian',this)">Indian Players</div>
+    <div class="tab" onclick="show('global',this)">Global Players</div>
+    <div class="tab" onclick="show('layers',this)">3-Layer Framework</div>
+    <div class="tab" onclick="show('why',this)">Why Build This</div>
+    <div class="tab" onclick="show('adjacent',this)">Adjacent Market</div>
+    <div class="tab" onclick="show('questions',this)">Open Questions</div>
+    <div class="tab" onclick="show('roadmap',this)">Roadmap</div>
+    <div class="tab" onclick="show('research',this)">Research Routes</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Competitive Intelligence · March 2026</div>
+  <h1>Salesperson &amp; Store Target Module —<br><em>Competitor Landscape</em></h1>
+  <p class="hero-sub">A deep-dive into how 14 retail POS/ERP players across India and globally handle salesperson commission tracking, target-setting, and performance visibility — and what it means for Zwing's product positioning.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-label">Players Covered</span>
+      <span class="stat-value">14</span>
+      <span class="stat-note">8 Indian · 6 Global</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Feature Confirmed</span>
+      <span class="stat-value">8</span>
+      <span class="stat-note">of 14 players</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Live Target Visibility</span>
+      <span class="stat-value">2</span>
+      <span class="stat-note">globally · 0 in India</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">India-specific Public Docs</span>
+      <span class="stat-value">3</span>
+      <span class="stat-note">Logic ERP · HDPOS · GoFrugal (partial)</span>
+    </div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--green-acc)"></div> Fully Confirmed — Native Module</div>
+  <div class="leg"><div class="leg-dot" style="background:#D4A017"></div> Partial — Attribution or BI layer only</div>
+  <div class="leg"><div class="leg-dot" style="background:#3B7EC0"></div> Add-on / Third-party Required</div>
+  <div class="leg"><div class="leg-dot" style="background:#C0392B"></div> Not Confirmed / Absent</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--ink3)"></div> Insufficient Evidence</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     OVERVIEW
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-overview" class="section active">
+  <h2 class="sec-title">What This Analysis Covers</h2>
+  <p class="sec-desc">Across 14 competitors, we investigated whether — and how deeply — their POS/ERP handles three distinct capabilities: commission calculation, target-setting, and real-time progress visibility for the salesperson.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">The Core Gap</div>
+      <div class="card-title">Commission ≠ Targets ≠ Visibility</div>
+      <div class="card-body">Most players conflate "salesperson tracking" with commission calculation. Very few distinguish between (1) logging who made a sale, (2) computing what they earn, and (3) showing the salesperson their live progress toward a goal. These are three separate capabilities — and most POS systems only nail one.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Indian Market Finding</div>
+      <div class="card-title">Commission is table stakes. Targets are white space.</div>
+      <div class="card-body">GoFrugal, Logic ERP, and HDPOS all have commission modules — but none surfaces a live target progress bar to the salesperson at the POS screen. The "₹X of ₹Y target achieved" view visible to the floor associate during their shift <strong>doesn't exist natively in any Indian player</strong> researched.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Global Benchmark</div>
+      <div class="card-title">Lightspeed X-Series is the gold standard.</div>
+      <div class="card-body">Lightspeed X-Series is the only global POS with a confirmed, publicly documented progress bar visible to the salesperson on their POS home screen in real-time — the "Your sales targets" section. LS Central and Cegid offer targets but surface them in back-office or salesperson card views, not the active billing screen.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Zwing Opportunity</div>
+      <div class="card-title">Own the mid-market motivation layer.</div>
+      <div class="card-body">No Indian competitor has claimed the "salesperson motivation OS" positioning — target-setting, live progress, commission auto-calculation, and store-level benchmarking in one module. Zwing building this natively could be a <strong>durable differentiator</strong> in the 10–100 outlet segment where staff incentives drive floor performance.</div>
+    </div>
+  </div>
+
+  <div class="zwing-box">
+    <div class="zwing-label">Zwing / Ginesys One — Where We Stand</div>
+    <div class="zwing-title">The Benchmark Against the Competitive Set</div>
+    <div class="zwing-cols">
+      <div>
+        <div class="zwing-col-title">🟢 Strengths vs. Indian Field</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> Mid-market focus (10–100 outlets) is underserved by all Indian players on this feature</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> Zwing mPOS architecture is architecturally ideal for surfacing salesperson dashboards at the floor level — the form factor that makes real-time visibility possible</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> GST-compliant, UPI-native stack means retailers don't need to compromise on compliance to get this feature</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> No Indian competitor has claimed "salesperson target module" as a named, marketed feature</div>
+      </div>
+      <div>
+        <div class="zwing-col-title">🔴 Gaps vs. Global Gold Standard</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> Lightspeed X-Series has a live progress bar visible to the salesperson on their shift — Zwing needs to match this UX benchmark</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> LS Central supports tiered commission rules where % changes as cumulative sales cross thresholds — a sophistication level worth building toward</div>
+        <div class="zwing-pt"><span class="zwing-arrow">→</span> Cegid's mPOS surfaces store vs. salesperson performance side-by-side — a strong UX pattern for Zwing to adapt from</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     FEATURE FREQUENCY
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-features" class="section">
+  <h2 class="sec-title">Feature Frequency — All 14 Players</h2>
+  <p class="sec-desc">Eight distinct feature types mapped across all players, showing how common each capability is, who has it, and whether it represents table stakes or a genuine differentiator.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:240px">Feature / Capability</th>
+          <th style="width:80px">Count</th>
+          <th>Who Has It</th>
+          <th style="width:160px">Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Salesperson attribution at billing</strong></td>
+          <td><strong>9 / 14</strong></td>
+          <td>GoFrugal, Logic ERP, HDPOS, LS Central, ETP, Lightspeed, Cegid, Square (add-on), Shopify POS Pro</td>
+          <td><span class="pill pill-partial">Table Stakes</span></td>
+        </tr>
+        <tr>
+          <td><strong>Commission auto-calculation</strong></td>
+          <td><strong>7 / 14</strong></td>
+          <td>GoFrugal, Logic ERP, HDPOS, LS Central, Square (Shifts Plus), Lightspeed (attribution), Cegid</td>
+          <td><span class="pill pill-partial">Near-universal in serious players</span></td>
+        </tr>
+        <tr>
+          <td><strong>Slab / tiered commission rules</strong></td>
+          <td><strong>5 / 14</strong></td>
+          <td>GoFrugal, Logic ERP, LS Central, Lightspeed (target tiers), Cegid</td>
+          <td><span class="pill pill-partial">Mid-tier sophistication</span></td>
+        </tr>
+        <tr>
+          <td><strong>Target-setting by manager</strong></td>
+          <td><strong>4 / 14</strong></td>
+          <td>HDPOS, LS Central, Logic ERP (product-level), Lightspeed X-Series</td>
+          <td><span class="pill pill-addon">Meaningful gap — few here</span></td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--red)">Real-time visibility to salesperson</strong></td>
+          <td><strong style="color:var(--red)">2 / 14</strong></td>
+          <td>Lightspeed X-Series (live progress bar), Cegid (mPOS dashboard)</td>
+          <td><span class="pill pill-yes">WHITE SPACE — No Indian player</span></td>
+        </tr>
+        <tr>
+          <td><strong>Item-wise or category-wise commission</strong></td>
+          <td><strong>4 / 14</strong></td>
+          <td>GoFrugal (both), Logic ERP (agent+product), LS Central (item rules)</td>
+          <td><span class="pill pill-partial">Useful for multi-category stores</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ageing stock commission slabs</strong></td>
+          <td><strong>2 / 14</strong></td>
+          <td>Logic ERP, GoFrugal</td>
+          <td><span class="pill pill-addon">Unique clearance incentive lever</span></td>
+        </tr>
+        <tr>
+          <td><strong>Collection-based commission</strong></td>
+          <td><strong>1 / 14</strong></td>
+          <td>GoFrugal only</td>
+          <td><span class="pill pill-unknown">Distribution-focused niche</span></td>
+        </tr>
+        <tr>
+          <td><strong>Mobile / mPOS native dashboard</strong></td>
+          <td><strong>2 / 14</strong></td>
+          <td>Lightspeed (Reporter app), Cegid (mPOS)</td>
+          <td><span class="pill pill-yes">Architecturally important for Zwing</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sec-sub">What the Frequency Data Tells Us</h3>
+  <p class="body"><strong>Three tiers emerge clearly.</strong> Attribution and commission auto-calculation (9 and 7 players) are broadly available — any mid-tier POS player in India or globally has at least attempted this. These are not differentiators.</p>
+  <p class="body">Target-setting (4 players) is where the market thins sharply. Most players have commission engines but no explicit "set a goal, track progress against it" construct. This is the transition from <em>operational</em> to <em>motivational</em>.</p>
+  <p class="body">Real-time visibility to the salesperson (2 players) is essentially unclaimed territory. The entire market has treated this as a back-office reporting function. Lightspeed X-Series and Cegid are the only platforms that surface progress data to the floor associate <em>during their working shift</em>.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     INDIAN PLAYERS
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-indian" class="section">
+  <h2 class="sec-title">Indian Players — Depth Analysis</h2>
+  <p class="sec-desc">Seven Indian (or India-primary) players assessed across eight capability dimensions. Each player includes a note capturing the most important nuance for competitive positioning.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Commission Auto-Calc</th>
+          <th>Target Setting</th>
+          <th>Live POS Visibility</th>
+          <th>Item-wise Rules</th>
+          <th>Slab / Tiered</th>
+          <th>Mobile Dashboard</th>
+          <th>Public Docs</th>
+          <th>Free Trial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-hdr"><td colspan="9">Tier 1 — Fully Confirmed, Native Module</td></tr>
+        <tr>
+          <td class="td-player">Logic ERP<span class="td-origin">India · Enterprise ERP</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Auto</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Product-level</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Agent+Product</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Value+Unit</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Full KB</span></td>
+          <td class="center"><span class="pill pill-no">✗ Demo only</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Most documented Indian player. Fully public KB — no login needed. Entire module framed as "Agents/Brokers" (distribution heritage) creating a perception gap with pure retail buyers.</td></tr>
+        <tr>
+          <td class="td-player">GoFrugal<span class="td-origin">India · Retail POS + ERP</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Auto</span></td>
+          <td class="center"><span class="pill pill-partial">~ Slab-implied</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Item + Category</span></td>
+          <td class="center"><span class="pill pill-yes">✓ 6 types</span></td>
+          <td class="center"><span class="pill pill-partial">~ WhatsNow app</span></td>
+          <td class="center"><span class="pill pill-partial">~ Trial-gated KB</span></td>
+          <td class="center"><span class="pill pill-yes">✓ 30-day free</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Broadest commission type variety of any player globally (6 modes). KB gated behind free trial. Slab system rewards higher billing but no explicit target-setting UI confirmed. Known bug: Item-wise + Regular attribute throws error.</td></tr>
+        <tr>
+          <td class="td-player">HDPOS Smart<span class="td-origin">India · SMB POS</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Auto</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Per employee</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-partial">~ Basic %</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Public page</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Windows DL</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Only Indian player with "Sales Target by Employee report" explicitly on their own product website. Free Windows trial makes this the highest-priority for hands-on research verification.</td></tr>
+        <tr>
+          <td class="td-player">LS Central<span class="td-origin">Global (India via partners) · Enterprise</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Auto at POS</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Sales Target type</span></td>
+          <td class="center"><span class="pill pill-partial">~ Salesperson Card</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Item + Slab</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Tiered periods</span></td>
+          <td class="center"><span class="pill pill-partial">~ Back-office</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Full public</span></td>
+          <td class="center"><span class="pill pill-no">✗ Demo only</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Most sophisticated commission engine in the India market. ADDSALESP POS command for header/line-level attribution. High TCO (Business Central license). Enterprise-only addressable market.</td></tr>
+        <tr class="group-hdr"><td colspan="9">Tier 2 — Partial / Back-office Only</td></tr>
+        <tr>
+          <td class="td-player">ETP Group<span class="td-origin">India · Enterprise Omnichannel</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-partial">~ KPI layer (BI)</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No config docs</span></td>
+          <td class="center"><span class="pill pill-no">✗ Demo only</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Employee + product KPIs confirmed in customer success blog as an enterprise BI/analytics layer. Not a floor-staff motivation tool. No configuration docs publicly accessible.</td></tr>
+        <tr class="group-hdr"><td colspan="9">Tier 3 — Not Confirmed / Absent</td></tr>
+        <tr>
+          <td class="td-player">Wondersoft<span class="td-origin">India · Multi-store POS</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No docs</span></td>
+          <td class="center"><span class="pill pill-no">✗ Demo only</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Zero public evidence of a salesperson commission or target module. "Builder commissions" and "stylist management" are vertical-specific (construction, salon), not retail floor staff. One reviewer calls retail billing the "least beneficial" feature area.</td></tr>
+        <tr>
+          <td class="td-player">Shopify POS<span class="td-origin">Global D2C (used in India)</span></td>
+          <td class="center"><span class="pill pill-no">✗ Native</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ Native</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-addon">Via apps only</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Full public</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Free trial</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="9">Staff attribution native on POS Pro. Commission calculation requires third-party apps (Easyteam, ManageMate, POS Staff Commission Tracker). No GST or UPI native support — poor India fit for retail chains.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     GLOBAL PLAYERS
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-global" class="section">
+  <h2 class="sec-title">Global Players — Benchmark Analysis</h2>
+  <p class="sec-desc">Five global platforms assessed, establishing the gold standard UX benchmarks that Zwing should track against — particularly on the real-time visibility dimension.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Commission Auto-Calc</th>
+          <th>Target Setting</th>
+          <th>Live POS Visibility</th>
+          <th>Item-wise Rules</th>
+          <th>Slab / Tiered</th>
+          <th>Mobile Dashboard</th>
+          <th>India Fit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-hdr"><td colspan="8">Tier 1 — Gold Standard</td></tr>
+        <tr>
+          <td class="td-player">Lightspeed X-Series<span class="td-origin">Global · Cloud Retail POS</span></td>
+          <td class="center"><span class="pill pill-partial">~ Attribution only</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Individual users</span></td>
+          <td class="center"><span class="pill pill-yes" style="font-weight:700">✓ Live progress bar</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Per-line user</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Reporter app</span></td>
+          <td class="center"><span class="pill pill-no">✗ No GST/UPI</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="8">The UX benchmark to beat — salesperson sees "Your sales targets" progress bar on POS home screen in real-time. Free 14-day trial. Commission math is external (system provides attribution data, calc is manual or via tools).</td></tr>
+        <tr>
+          <td class="td-player">Cegid Retail<span class="td-origin">Global · Specialty Retail (75 countries)</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Store + Associate</span></td>
+          <td class="center"><span class="pill pill-yes">✓ mPOS real-time</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-yes">✓ mPOS native</span></td>
+          <td class="center"><span class="pill pill-no">✗ No India pricing</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="8">Used by GANT, L'Occitane, Benetton, Paul Smith across 75 countries. mPOS explicitly surfaces store, department, and salesperson sales vs. targets in real-time. Strong reference for Zwing mPOS UX architecture.</td></tr>
+        <tr class="group-hdr"><td colspan="8">Tier 2 — Commission Confirmed, Targets Absent</td></tr>
+        <tr>
+          <td class="td-player">Square for Retail<span class="td-origin">Global · SMB POS</span></td>
+          <td class="center"><span class="pill pill-addon">Shifts Plus add-on</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-addon">Shifts Plus add-on</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-partial">~ Dashboard</span></td>
+          <td class="center"><span class="pill pill-no">✗ No GST/UPI</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="8">Commission via Shifts Plus ($2.50–$4/member/month). Per-item commission rates supported. No target/goal framework at all — a notable gap for a modern POS. Poor India market fit.</td></tr>
+        <tr>
+          <td class="td-player">Shopify POS (Global)<span class="td-origin">Global · D2C Omnichannel</span></td>
+          <td class="center"><span class="pill pill-no">✗ No native</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No native</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-addon">Via apps</span></td>
+          <td class="center"><span class="pill pill-no">✗ No GST/UPI</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="8">Staff attribution is native (POS Pro). All commission and target features live entirely in the app ecosystem. Commission is an ecosystem play, not a product feature.</td></tr>
+        <tr class="group-hdr"><td colspan="8">Tier 3 — Not Confirmed</td></tr>
+        <tr>
+          <td class="td-player">Retail Pro<span class="td-origin">Global · 130+ countries POS</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-partial">~ Niche India</span></td>
+        </tr>
+        <tr class="note-row"><td colspan="8">Acquired by Nayax in 2024. No public documentation of salesperson commission or target module found across product pages, help docs, or review sites. Roadmap unclear post-acquisition.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     3-LAYER FRAMEWORK
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-layers" class="section">
+  <h2 class="sec-title">The Three-Layer Framework</h2>
+  <p class="sec-desc">The core insight from this research: most players and buyers conflate "salesperson tracking" into a single feature. In reality it comprises three distinct capabilities, each adding meaningful value over the previous. No Indian player has all three.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:130px">Layer</th>
+          <th>What It Means</th>
+          <th>Indian Players with It</th>
+          <th>Global Players with It</th>
+          <th style="width:150px">Zwing Gap?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Layer 1</strong><br><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3)">Commission Calculation</span></td>
+          <td>Auto-calculate what a salesperson earns at billing — flat %, slab-wise, item-wise. Triggers when bill is saved.</td>
+          <td>GoFrugal, Logic ERP, HDPOS, LS Central</td>
+          <td>Lightspeed (partial), Square (add-on), LS Central, Cegid</td>
+          <td class="center"><span class="pill p0-tag">Must-Have P0</span></td>
+        </tr>
+        <tr>
+          <td><strong>Layer 2</strong><br><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3)">Target Setting</span></td>
+          <td>Manager sets a revenue or unit target per salesperson for a defined period (daily / weekly / monthly).</td>
+          <td>HDPOS, LS Central, Logic ERP (product-level only)</td>
+          <td>Lightspeed X-Series, Cegid</td>
+          <td class="center"><span class="pill p0-tag">Must-Have P0</span></td>
+        </tr>
+        <tr>
+          <td><strong>Layer 3</strong><br><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink3)">Live Visibility to Salesperson</span></td>
+          <td>The salesperson sees their progress toward their target in real-time on the POS screen <em>during their shift</em> — not just a manager report after the fact.</td>
+          <td style="color:var(--red);font-weight:600">NONE — 0 Indian players</td>
+          <td>Lightspeed X-Series only<br>(Cegid: mPOS)</td>
+          <td class="center"><span class="pill p1-tag">Differentiator P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>The practical implication:</strong> Zwing building Layer 3 (real-time visibility) would be the first Indian POS player to complete the full stack. The mPOS form factor is architecturally aligned — the hardware already goes to the floor associate. The Lightspeed X-Series free trial is the fastest way to experience what the Layer 3 UX should look and feel like.
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th style="width:120px">Layer 1<br>Commission Calc</th>
+          <th style="width:120px">Layer 2<br>Target Setting</th>
+          <th style="width:120px">Layer 3<br>Live Visibility</th>
+          <th>Key Nuance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-hdr"><td colspan="5">Indian Players</td></tr>
+        <tr>
+          <td class="td-player">Logic ERP</td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-partial">~ Product-level</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td>Product-level "target" within commission setup — unclear if it's a hard goal or just a rate trigger</td>
+        </tr>
+        <tr>
+          <td class="td-player">GoFrugal</td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td>Slab system rewards higher billing but no explicit manager-set target construct confirmed</td>
+        </tr>
+        <tr>
+          <td class="td-player">HDPOS Smart</td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-no">✗ No</span></td>
+          <td>Only Indian player with "Sales Target by Employee" language. Needs trial to confirm if target-setting is active or just a report filter</td>
+        </tr>
+        <tr>
+          <td class="td-player">LS Central</td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-partial">~ Back-office</span></td>
+          <td>Salesperson Card shows target progress but it's in back office, not the active POS billing screen</td>
+        </tr>
+        <tr class="group-hdr"><td colspan="5">Global Players</td></tr>
+        <tr>
+          <td class="td-player">Lightspeed X-Series</td>
+          <td class="center"><span class="pill pill-partial">~ Attribution</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Progress bar</span></td>
+          <td>Commission math is external. But the target UX — progress bar on POS home screen — is the global benchmark</td>
+        </tr>
+        <tr>
+          <td class="td-player">Cegid Retail</td>
+          <td class="center"><span class="pill pill-unknown">? Unknown</span></td>
+          <td class="center"><span class="pill pill-yes">✓ Yes</span></td>
+          <td class="center"><span class="pill pill-yes">✓ mPOS</span></td>
+          <td>Store + department + associate performance all visible on mobile POS device. Enterprise-grade reference</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     WHY BUILD THIS
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-why" class="section">
+  <h2 class="sec-title">Why Zwing Should Build This</h2>
+  <p class="sec-desc">The typical product argument is "competitors have it, so we should." That's a weak reason. The stronger arguments are structural and specific to the Indian mid-market.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Argument 01</div>
+      <div class="card-title">The Floor Associate Problem Is Unsolved in India</div>
+      <div class="card-body">High-street retail in India runs on commission — a salesperson at a Manyavar or Bata franchise is fundamentally motivated by what they earn per sale. Yet the software they use either calculates commission in a back office they never see, or doesn't calculate it at all. The salesperson has no way of knowing in real-time whether they're having a good day, or how close they are to a bonus. That information asymmetry is a motivation killer.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Argument 02</div>
+      <div class="card-title">Store Managers Currently Do This Manually</div>
+      <div class="card-body">What actually happens in most 5–20 store chains today: the manager maintains a WhatsApp group or paper ledger where salespeople report daily sales, and the manager mentally tracks targets. The software handles billing and inventory — not the motivation layer. <strong>Zwing building this natively collapses a workflow that currently happens entirely outside the POS.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Argument 03</div>
+      <div class="card-title">The Mid-Market Is the Right Segment</div>
+      <div class="card-body">Large enterprises (LS Central, ETP users) have HR and payroll systems that handle commission — the POS is one data input. At the SMB end (1–3 outlets), commission is informal. The sweet spot is the <strong>10–100 outlet operator</strong> growing fast enough that informal systems are breaking down, but not large enough to have an HR system talking to the POS. That's Zwing's exact target segment.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Argument 04</div>
+      <div class="card-title">It Creates Stickiness Beyond Billing</div>
+      <div class="card-body">If Zwing owns the target-setting and commission-calculation layer, the store owner has a direct financial reason to stay on Zwing. Moving to a competitor means re-configuring all commission structures, losing historical records, and renegotiating with the team. That's a meaningful switching cost that billing and inventory features alone do not create.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Argument 05</div>
+      <div class="card-title">mPOS Is the Right Form Factor for This</div>
+      <div class="card-body">Both Lightspeed and Cegid — the two global players with real-time salesperson visibility — surface it on mobile/tablet POS, not on a fixed desktop. Cegid's mPOS is <em>explicitly</em> the vehicle for "salesperson sales and targets" monitoring. Zwing's mPOS architecture is already aligned with the global gold standard — it's an architectural advantage waiting to be activated.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Argument 06</div>
+      <div class="card-title">Public Docs Are Themselves a GTM Move</div>
+      <div class="card-body">Logic ERP's fully public KB creates a "trust before the demo" effect — prospects verify feature claims independently. HDPOS's clean public feature page punches above its weight in search. <strong>Zwing publishing detailed, searchable documentation of this module is itself a marketing move</strong> — it owns the search results for "salesperson commission POS India" before any competitor does.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ADJACENT MARKET
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-adjacent" class="section">
+  <h2 class="sec-title">What Else Exists — Beyond POS Competitors</h2>
+  <p class="sec-desc">The research has been narrowly focused on POS/ERP competitors. There is a wider adjacent landscape that matters both as a threat and as an opportunity for integration and positioning.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:180px">Category</th>
+          <th>Key Players</th>
+          <th>What They Offer</th>
+          <th>Gap / Opportunity for Zwing</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sales Performance Platforms</strong></td>
+          <td>Spinify, Ambition, SalesScreen, LevelEleven</td>
+          <td>Real-time leaderboards, gamification, goal tracking, streak mechanics — primarily for B2B sales teams</td>
+          <td>None integrate with Indian POS systems. UX patterns are excellent benchmarks for Zwing's floor staff dashboard design</td>
+        </tr>
+        <tr>
+          <td><strong>HR &amp; Payroll (India)</strong></td>
+          <td>GreytHR, Keka, Zoho People, Darwinbox</td>
+          <td>Variable pay linked to targets, payroll processing — widely used across Indian retail chains</td>
+          <td>No live POS connection — they receive batch exports. Zwing exporting commission data directly to these HR platforms is a strong enterprise value-add and integration moat</td>
+        </tr>
+        <tr>
+          <td><strong>WhatsApp-native Reporting</strong></td>
+          <td>Bizom, Snapbizz, select D2C tools</td>
+          <td>Daily sales summaries sent to store managers / field teams via WhatsApp — high real-world adoption in Indian mid-market</td>
+          <td>This is where mid-market operators currently consume performance data — not a back-office dashboard. A Zwing WhatsApp bot sending a salesperson their daily target progress is more useful than any POS screen feature</td>
+        </tr>
+        <tr>
+          <td><strong>Accounting (India)</strong></td>
+          <td>Tally, SAP B1, Oracle</td>
+          <td>Handles payroll and variable pay for large / enterprise operators. Tally is dominant in mid-market</td>
+          <td>Tally has zero salesperson module. A Zwing commission export in Tally-compatible format solves a real reconciliation pain point for the segment currently doing this manually</td>
+        </tr>
+        <tr>
+          <td><strong>Gamification for Retail</strong></td>
+          <td>Centrical, Hoopla (Salesforce), Spinify</td>
+          <td>Leaderboards, challenge mechanics, badge systems for retail associates — entirely absent from the Indian mid-market</td>
+          <td>An entirely open space in India. POS-native gamification (daily leaderboards, streak bonuses, store vs. store challenges) is a category Zwing could own outright</td>
+        </tr>
+        <tr>
+          <td><strong>D2C Analytics</strong></td>
+          <td>Supermetrics, Glew, Triple Whale</td>
+          <td>Unified D2C sales analytics — typically starting online and expanding to offline tracking</td>
+          <td>As D2C brands expand to physical stores, they need their online analytics logic applied to floor staff performance. Zwing as the bridge between online and offline associate performance is a strong positioning angle for D2C-to-retail accounts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout amber">
+    <strong>The most important adjacent insight:</strong> WhatsApp is the performance dashboard for Indian retail mid-market operators today — not a back-office screen, not an app. A Zwing feature that sends a salesperson a morning target briefing ("You are at ₹14,200 of your ₹25,000 target — best pace in your store") and an evening summary via WhatsApp would have higher real-world adoption than any POS screen feature. This is a zero-infrastructure distribution mechanism that no POS player has tapped.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     OPEN QUESTIONS
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-questions" class="section">
+  <h2 class="sec-title">Open Questions</h2>
+  <p class="sec-desc">This research has closed many questions and opened others. These are the most important to resolve before committing to a product roadmap.</p>
+
+  <h3 class="sec-sub">On the Feature Itself</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Why It Matters for Product Design</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Does the salesperson see their target in real-time at the POS, or does the manager see it in a report?</td><td>These are two different products with completely different build complexity and user value propositions</td></tr>
+        <tr><td>2</td><td>Is the target set per salesperson individually, per store role (all "floor associates" get the same target), or per store?</td><td>Determines the configuration architecture — individual targets require more setup but are more motivating</td></tr>
+        <tr><td>3</td><td>What happens when a sale is returned? Does commission reverse automatically?</td><td>GoFrugal and Logic ERP both handle returns reversal in commission — leaving this out creates reconciliation disputes with staff</td></tr>
+        <tr><td>4</td><td>Is target-setting a store-manager action or can HQ set targets centrally across all stores?</td><td>Critical for multi-store chain operators — HQ-level target-setting is meaningfully different from store-manager-level</td></tr>
+        <tr><td>5</td><td>Is the target measured in revenue (₹), units sold, or both?</td><td>Fashion retail = revenue targets. FMCG/grocery = unit targets. The metric choice drives the data model</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sec-sub">On the Market</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Why It Matters for GTM</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>What do Indian retail operators currently pay for commission tracking outside their POS?</td><td>Whether this is a spreadsheet problem or a paid-tool problem changes the pricing and packaging logic entirely</td></tr>
+        <tr><td>2</td><td>Have any Indian players attempted this feature and quietly removed it?</td><td>Absence of a feature is sometimes a failed experiment, not a blank slate — worth probing in demo calls</td></tr>
+        <tr><td>3</td><td>What does a fast-growing D2C-to-physical brand (SNITCH, The Bear House, Mamaearth) actually need here?</td><td>They are Logic ERP and Ginesys customers — do they use the commission module or do they use HR tools? Their answer shapes the priority</td></tr>
+        <tr><td>4</td><td>What is the typical commission structure of an Indian retail floor associate?</td><td>Is it flat % on all sales, brand-specific commission (higher % for in-house brand), or a monthly target-bonus? Product design depends on understanding the most common real-world structures</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sec-sub">On Zwing Specifically</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Build Implication</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Is Zwing's billing architecture designed for real-time salesperson-level commission calculation, or is commission currently a batch job?</td><td>Determines whether the live progress bar is a 2-week feature or a 6-month architecture change</td></tr>
+        <tr><td>2</td><td>Does the current Zwing store target feature (if it exists) connect to individual salesperson targets or only store-level?</td><td>Avoids rebuilding what already exists and reveals what the actual gap is</td></tr>
+        <tr><td>3</td><td>What does Ginesys Desktop POS (GPOS) already have in this space that Zwing mPOS should match before differentiating?</td><td>Parity with GPOS is a prerequisite before building beyond — otherwise migration from GPOS to Zwing feels like a downgrade</td></tr>
+        <tr><td>4</td><td>Should this be marketed as a "commission module" or a "salesperson motivation OS"?</td><td>The former competes with GoFrugal on features. The latter opens a new product category with no incumbent</td></tr>
+        <tr><td>5</td><td>Is this included in base Zwing pricing or a per-store add-on?</td><td>Given that this feature creates switching cost and stickiness, the argument for including it in base pricing is strong — it's a retention feature as much as an acquisition feature</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ROADMAP
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-roadmap" class="section">
+  <h2 class="sec-title">Product Roadmap — Prioritised Feature List</h2>
+  <p class="sec-desc">Based on the competitive landscape, the three-layer framework, and India market context. P0 = must-have to compete. P1 = differentiator. P2 = enterprise / advanced.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">Priority</th>
+          <th>Feature</th>
+          <th>Strategic Rationale</th>
+          <th style="width:220px">Benchmark Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><span class="pill p0-tag">P0</span></td>
+          <td><strong>Commission auto-calculation at billing</strong> (bill-wise, item-wise, slab-wise)</td>
+          <td>Table stakes — GoFrugal, Logic ERP, HDPOS all have this. Without it, Zwing cannot compete on this axis at all.</td>
+          <td>GoFrugal (6 types), Logic ERP (3 independent structures)</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p0-tag">P0</span></td>
+          <td><strong>Target-setting by manager per salesperson</strong></td>
+          <td>Layer 2 of the 3-layer stack. Only 4 of 14 players have it. Closes the gap on HDPOS, positions above GoFrugal.</td>
+          <td>HDPOS, LS Central, Lightspeed X-Series</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p0-tag">P0</span></td>
+          <td><strong>Commission report</strong> — salesperson-wise, period-wise, returns-adjusted</td>
+          <td>Minimum reporting layer to make commission payable. Logic ERP and GoFrugal both handle returns reversal — leaving it out creates staff disputes.</td>
+          <td>GoFrugal reports page, Logic ERP Agent Commission Report</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p1-tag">P1</span></td>
+          <td><strong>Live target progress bar on Zwing mPOS home screen</strong></td>
+          <td>THE differentiator. No Indian player has this. Lightspeed X-Series is the only global implementation. Zwing's mPOS architecture makes this feasible without rebuilding the billing layer.</td>
+          <td>Lightspeed X-Series — experience via free 14-day trial</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p1-tag">P1</span></td>
+          <td><strong>Store-level vs. salesperson comparison on same dashboard</strong></td>
+          <td>Multi-store operators need both views simultaneously. Cegid's mPOS is the reference: store / dept / associate in one screen — at a glance context for the store manager.</td>
+          <td>Cegid Retail mPOS</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p1-tag">P1</span></td>
+          <td><strong>Ageing stock commission slabs</strong> — higher commission for older inventory</td>
+          <td>Crossover between clearance management and incentive design. Unique to Logic ERP and GoFrugal. High value for fashion/apparel retailers under markdown pressure.</td>
+          <td>Logic ERP: "Commission Slabs for Sale of Ageing Stock"</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p1-tag">P1</span></td>
+          <td><strong>WhatsApp daily progress summary</strong> to salesperson and manager</td>
+          <td>Indian mid-market operators consume performance data via WhatsApp. Higher adoption than any back-office dashboard. Zero-infrastructure distribution mechanism no POS player has built.</td>
+          <td>Bizom / Snapbizz pattern — no POS player has done this</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p2-tag">P2</span></td>
+          <td><strong>Commission data export to HR/payroll platforms</strong> (GreytHR, Keka, Zoho People)</td>
+          <td>Enterprise stickiness. Mid-market chains on HR platforms currently reconcile commission manually. Zwing owning this bridge is a meaningful switching-cost creator at the enterprise tier.</td>
+          <td>No POS player does this natively in India</td>
+        </tr>
+        <tr>
+          <td class="center"><span class="pill p2-tag">P2</span></td>
+          <td><strong>Public-facing documentation</strong> of the module (searchable, detailed, no login)</td>
+          <td>Own the SEO for "salesperson commission POS India". Build prospect trust before demo. Logic ERP's public KB is a sales tool as much as a product tool — Zwing should replicate this model.</td>
+          <td>Logic ERP public KB as the model</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     RESEARCH ROUTES
+═══════════════════════════════════════════════════════════ -->
+<div id="tab-research" class="section">
+  <h2 class="sec-title">Research Routes</h2>
+  <p class="sec-desc">How to get inside each competitor's product to verify and deepen the research. Access type, priority, and exactly what to probe for.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:150px">Player</th>
+          <th style="width:130px">Access Type</th>
+          <th>Best Entry Point</th>
+          <th>What to Look For</th>
+          <th style="width:130px">Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-player">Lightspeed X-Series</td>
+          <td><span class="access-badge acc-free">Free 14-day trial</span></td>
+          <td>lightspeedhq.com → Trial → Setup → Users → Set Target</td>
+          <td>UX of progress bar, whether target is ₹ revenue or unit count, period options (daily/weekly/monthly), mobile Reporter app experience — <strong>this is the gold standard UX to experience firsthand</strong></td>
+          <td><span class="pill pill-yes">CRITICAL</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">GoFrugal</td>
+          <td><span class="access-badge acc-free">Free 30-day trial</span></td>
+          <td>gofrugal.com → free trial → Sales → Salesman Master → Commission Slab</td>
+          <td>Whether slabs = actual targets. Live dashboard visibility. Item-wise + Regular attribute bug in practice. Commission report granularity. YouTube: search "GoFrugal salesman commission"</td>
+          <td><span class="pill pill-yes">High</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">HDPOS Smart</td>
+          <td><span class="access-badge acc-free">Free Windows download</span></td>
+          <td>hdpossmart.com → Download → Employee Management → Sales Target</td>
+          <td>Whether "Sales Target by Employee report" involves active manager target-setting or is just a report filter. Target period config. POS visibility during billing.</td>
+          <td><span class="pill pill-yes">High</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">Logic ERP</td>
+          <td><span class="access-badge acc-public">Public KB (no login)</span></td>
+          <td>kb.logicerp.com → Setup Agents → Setup Agent Commission/Targets</td>
+          <td>Whether "target" in product-wise commission is a hard revenue target or just a rate trigger. Store-level target-setting. POS screen visibility. Also: YouTube tutorial at youtu.be/4AJmzL_lLso</td>
+          <td><span class="pill pill-partial">Medium</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">ETP Group</td>
+          <td><span class="access-badge acc-demo">Demo call required</span></td>
+          <td>etpgroup.com → Book Demo — use script below</td>
+          <td>Whether KPI module has individual target-setting. Commission auto-calc at POS. Manager vs. salesperson access levels.</td>
+          <td><span class="pill pill-partial">Medium</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">Cegid Retail</td>
+          <td><span class="access-badge acc-demo">Demo call required</span></td>
+          <td>cegid.com → Request Demo — ask specifically about mPOS and associate target visibility</td>
+          <td>Whether target is set centrally (HQ) or at store-manager level. mPOS UI for salesperson. Commission auto-calc existence.</td>
+          <td><span class="pill pill-partial">Medium</span></td>
+        </tr>
+        <tr>
+          <td class="td-player">Wondersoft</td>
+          <td><span class="access-badge acc-review">Review sites only</span></td>
+          <td>G2 and Capterra → search "salesperson", "commission", "target", "incentive" in reviews</td>
+          <td>Any customer mention of salesperson commission. Absence of mention is itself signal — feature likely doesn't exist.</td>
+          <td><span class="pill pill-unknown">Low</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sec-sub">Universal Demo Script</h3>
+  <p class="body">Use this for any gated player. It separates players with all three layers from those with only one — and forces the demo to get specific.</p>
+  <div class="script-box">
+    "We run a retail chain with 12 stores and 4–5 salespeople per store. We want to (1) set monthly revenue targets per salesperson, (2) have the system auto-calculate their commission at billing, and (3) have the salesperson see how close they are to their target in real-time on the POS screen during their shift. Can you walk me through how your system handles all three?"
+  </div>
+  <div class="callout">
+    Most will confidently confirm commission calculation. <strong>Push hard on real-time visibility</strong> — ask to see the specific POS screen the salesperson would see. And push on target-setting: is it the manager setting a number, or just a report that shows historical sales?
+  </div>
+
+  <div class="divider"></div>
+  <p style="font-size:12px; color:var(--ink3); font-family:'IBM Plex Mono',monospace;">
+    Browntape / Ginesys One Strategy · Confidential · March 2026
+  </p>
+</div>
+
+<footer>
+  <span>Zwing / Ginesys One · Salesperson &amp; Store Target Module — Competitor Analysis</span>
+  <span>Confidential · March 2026</span>
+</footer>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
